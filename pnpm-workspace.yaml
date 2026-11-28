@@ -15,11 +15,13 @@ ignoredBuiltDependencies:
 
 minimumReleaseAge: 10080
 # OpenCode 2 ships several patch releases a week; the runner-opencode image is
-# the only consumer and pins exact versions, so the quarantine buys nothing there.
+# the only consumer and pins exact versions. Its codemode dependency psychoscript
+# follows the same release train, so the quarantine buys nothing there.
 minimumReleaseAgeExclude:
   - "@opencode/*"
   - "@opentui/*"
   - gitlab-ai-provider
+  - psychoscript
 
 # Transitive advisories with patched versions; scoped overrides avoid forcing
 # unrelated major upgrades.
