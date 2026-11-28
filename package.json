@@ -24,7 +24,7 @@
     "kysely": "0.29.9"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.1",
+    "@biomejs/biome": "2.6.8",
     "@commitlint/cli": "21.2.4",
     "@types/node": "26.6.6",
     "husky": "9.1.7",

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.1/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.8/schema.json",
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -19,7 +19,8 @@
     "rules": {
       "preset": "recommended",
       "correctness": {
-        "noUnusedVariables": "warn"
+        "noUnusedVariables": "warn",
+        "noUnsafeOptionalChaining": "off"
       },
       "security": {
         "noDangerouslySetInnerHtml": "warn"
@@ -53,9 +54,18 @@
   },
   "overrides": [
     {
+      "includes": ["**/*.md", "**/*.yaml", "**/*.yml"],
+      "formatter": {
+        "enabled": false
+      }
+    },
+    {
       "includes": ["**/__tests__/**", "**/*.test.ts", "**/*.test.tsx"],
       "linter": {
         "rules": {
+          "correctness": {
+            "noComponentHookFactories": "off"
+          },
           "suspicious": {
             "noExplicitAny": "off"
           }

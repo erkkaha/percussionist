@@ -578,35 +578,31 @@ describe('reconcile() flow', () => {
     fake?.restore();
   });
 
-  it.each<ReconcileCase>(reconcileCases)('$name', async ({
-    run,
-    script,
-    expectedMethods,
-    expectedPatches,
-    rejectsWith,
-    dequeueKey,
-  }) => {
-    fake = installFakeKube(script);
-    try {
-      const pending = reconciler.reconcile(run);
-      if (rejectsWith !== undefined) {
-        await expect(pending).rejects.toMatchObject({ statusCode: rejectsWith });
-      } else {
-        await pending;
+  it.each<ReconcileCase>(reconcileCases)(
+    '$name',
+    async ({ run, script, expectedMethods, expectedPatches, rejectsWith, dequeueKey }) => {
+      fake = installFakeKube(script);
+      try {
+        const pending = reconciler.reconcile(run);
+        if (rejectsWith !== undefined) {
+          await expect(pending).rejects.toMatchObject({ statusCode: rejectsWith });
+        } else {
+          await pending;
+        }
+        expect(fake.calls.map((c) => c.method)).toEqual(expectedMethods);
+        if (expectedPatches) {
+          expect(runStatusPatches(fake)).toEqual(expectedPatches);
+        }
+        if (dequeueKey !== undefined) {
+          expect(dequeueSpy).toHaveBeenCalledWith(dequeueKey);
+        } else {
+          expect(dequeueSpy).not.toHaveBeenCalled();
+        }
+      } finally {
+        fake.restore();
       }
-      expect(fake.calls.map((c) => c.method)).toEqual(expectedMethods);
-      if (expectedPatches) {
-        expect(runStatusPatches(fake)).toEqual(expectedPatches);
-      }
-      if (dequeueKey !== undefined) {
-        expect(dequeueSpy).toHaveBeenCalledWith(dequeueKey);
-      } else {
-        expect(dequeueSpy).not.toHaveBeenCalled();
-      }
-    } finally {
-      fake.restore();
-    }
-  });
+    },
+  );
 
   // ── Succeeded/Failed symmetry — terminal claim before cleanup ─────────────
   // A terminal pod phase (restartPolicy: Never) means the pod can never make
