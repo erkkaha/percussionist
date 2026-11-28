@@ -19,16 +19,16 @@
   },
   "dependencies": {
     "@percussionist/api": "workspace:*",
-    "drizzle-orm": "0.45.2",
-    "pg": "8.23.0"
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.8",
-    "@electric-sql/pglite-pgvector": "0.0.9",
-    "@types/bun": "1.4.2",
-    "@types/node": "26.2.0",
+    "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite-pgvector": "0.0.18",
+    "@types/bun": "1.4.5",
+    "@types/node": "26.6.6",
     "@types/pg": "8.23.1",
-    "bun-types": "1.4.0",
-    "drizzle-kit": "0.31.10"
+    "bun-types": "1.4.5",
+    "drizzle-kit": "0.31.11"
   }
 }

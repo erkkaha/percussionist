@@ -11,12 +11,12 @@
     "test": "bun test src/"
   },
   "dependencies": {
-    "@kubernetes/client-node": "2.0.0",
+    "@kubernetes/client-node": "2.0.2",
     "@percussionist/api": "workspace:*",
     "@percussionist/kube": "workspace:*",
     "@percussionist/runner-opencode": "workspace:*"
   },
   "devDependencies": {
-    "@types/bun": "1.4.2"
+    "@types/bun": "1.4.5"
   }
 }

@@ -17,10 +17,10 @@
     "beatctl": "bun src/index.ts"
   },
   "dependencies": {
-    "@kubernetes/client-node": "2.0.0",
+    "@kubernetes/client-node": "2.0.2",
     "@percussionist/api": "workspace:*",
     "@percussionist/kube": "workspace:*",
-    "commander": "15.0.0",
+    "commander": "15.1.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {}
