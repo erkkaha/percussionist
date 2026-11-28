@@ -19,8 +19,8 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
-    "@opencode/plugin": "2.4.1",
-    "@opencode/sdk": "2.4.1",
+    "@opencode/plugin": "2.4.2",
+    "@opencode/sdk": "2.4.2",
     "hono": "4.13.19",
     "yaml": "2.9.1"
   },
