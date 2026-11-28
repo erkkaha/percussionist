@@ -75,15 +75,12 @@ describe('isFinalAnswer', () => {
 
   // Both spellings appear in the wild depending on which engine produced the
   // transcript, so neither may be mistaken for prose.
-  it.each([
-    'tool',
-    'tool-use',
-    'tool_use',
-    'tool-result',
-    'tool_result',
-  ])('treats a %s part as asking for something', (type) => {
-    expect(isFinalAnswer(assistant([{ type: 'text', text: 'hi' }, { type }]))).toBe(false);
-  });
+  it.each(['tool', 'tool-use', 'tool_use', 'tool-result', 'tool_result'])(
+    'treats a %s part as asking for something',
+    (type) => {
+      expect(isFinalAnswer(assistant([{ type: 'text', text: 'hi' }, { type }]))).toBe(false);
+    },
+  );
 
   it('rejects a turn with no text at all', () => {
     expect(isFinalAnswer(assistant([]))).toBe(false);

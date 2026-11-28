@@ -173,38 +173,36 @@ describe('create_run schedules through reconciliation', () => {
     expect(parsed.note).toContain('phase changed');
   });
 
-  it.each([
-    'scheduled',
-    'initializing',
-  ])('already-%s task → idempotent no-op, no error, no patch', async (phase) => {
-    state.taskPhase = phase;
+  it.each(['scheduled', 'initializing'])(
+    'already-%s task → idempotent no-op, no error, no patch',
+    async (phase) => {
+      state.taskPhase = phase;
 
-    const { isError, parsed } = await callCreateRun();
+      const { isError, parsed } = await callCreateRun();
 
-    expect(isError).toBeUndefined();
-    expect(state.patches).toHaveLength(0);
-    expect(state.createRunCalls).toBe(0);
-    expect(parsed.phase).toBe('Scheduled');
-    expect(parsed.note).toContain('already being scheduled');
-  });
+      expect(isError).toBeUndefined();
+      expect(state.patches).toHaveLength(0);
+      expect(state.createRunCalls).toBe(0);
+      expect(parsed.phase).toBe('Scheduled');
+      expect(parsed.note).toContain('already being scheduled');
+    },
+  );
 
-  it.each([
-    'running',
-    'waiting-for-input',
-    'failed',
-    'done',
-  ])('%s task → rejected with allowed-transitions error naming force_retry/set_task_state; no patch, no run', async (phase) => {
-    state.taskPhase = phase;
+  it.each(['running', 'waiting-for-input', 'failed', 'done'])(
+    '%s task → rejected with allowed-transitions error naming force_retry/set_task_state; no patch, no run',
+    async (phase) => {
+      state.taskPhase = phase;
 
-    const { isError, text, parsed } = await callCreateRun();
+      const { isError, text, parsed } = await callCreateRun();
 
-    expect(isError).toBe(true);
-    expect(text).toContain('cannot schedule a run');
-    expect(text).toContain(`"${phase}"`);
-    expect(text).toContain('force_retry');
-    expect(text).toContain('set_task_state');
-    expect(state.patches).toHaveLength(0);
-    expect(state.createRunCalls).toBe(0);
-    expect(parsed).toEqual({});
-  });
+      expect(isError).toBe(true);
+      expect(text).toContain('cannot schedule a run');
+      expect(text).toContain(`"${phase}"`);
+      expect(text).toContain('force_retry');
+      expect(text).toContain('set_task_state');
+      expect(state.patches).toHaveLength(0);
+      expect(state.createRunCalls).toBe(0);
+      expect(parsed).toEqual({});
+    },
+  );
 });
