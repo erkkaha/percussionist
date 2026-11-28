@@ -15,7 +15,7 @@
 // (404/410) are deleted so dead devices don't accumulate.
 
 import { and, eq } from 'drizzle-orm';
-import webpush from 'web-push';
+import { generateVAPIDKeys, sendNotification, type WebPushError } from 'web-push';
 import { getDb } from '../db.js';
 import { pushSubscription, pushVapid } from '../schema.js';
 
@@ -40,12 +40,15 @@ export interface PushSubscriptionKeys {
 //
 // Real sends would hit Google/Mozilla push services; tests inject a fake.
 
-type WebPushLike = Pick<typeof webpush, 'sendNotification' | 'generateVAPIDKeys'>;
+type WebPushLike = {
+  generateVAPIDKeys: typeof generateVAPIDKeys;
+  sendNotification: typeof sendNotification;
+};
 
-let _webpush: WebPushLike = webpush;
+let _webpush: WebPushLike = { generateVAPIDKeys, sendNotification };
 
 export function _setWebPushForTests(impl: WebPushLike | null): void {
-  _webpush = impl ?? webpush;
+  _webpush = impl ?? { generateVAPIDKeys, sendNotification };
 }
 
 /** Drops the cached keypair so a fresh database is picked up. */
@@ -170,7 +173,7 @@ async function sendToSubscription(
     );
     return 'sent';
   } catch (e) {
-    const status = (e as webpush.WebPushError).statusCode;
+    const status = (e as WebPushError).statusCode;
     if (status === 404 || status === 410) return 'gone';
     console.warn(`[push] send failed (${status ?? 'no status'}):`, (e as Error).message);
     return 'failed';

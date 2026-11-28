@@ -60,14 +60,14 @@
     "shiki": "4.6.0",
     "tailwind-merge": "3.7.1",
     "tailwindcss-animate": "1.0.7",
-    "web-push": "^3.6.7",
+    "web-push": "^4.0.0",
     "zustand": "5.1.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.17",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "4.3.5",
-    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/bun": "1.4.5",
     "@types/pg": "8.23.1",
