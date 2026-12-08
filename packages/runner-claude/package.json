@@ -11,7 +11,7 @@
     "test": "bun test src/"
   },
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "0.3.330",
+    "@anthropic-ai/claude-agent-sdk": "0.3.333",
     "@hono/node-server": "2.1.11",
     "hono": "4.13.19"
   },
