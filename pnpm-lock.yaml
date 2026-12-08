@@ -146,17 +146,17 @@ importers:
         version: link:../api
       drizzle-orm:
         specifier: 0.45.4
-        version: 0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
+        version: 0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
       pg:
         specifier: 8.23.1
         version: 8.23.1
     devDependencies:
       '@electric-sql/pglite':
-        specifier: 0.5.17
-        version: 0.5.17
+        specifier: 0.6.1
+        version: 0.6.1
       '@electric-sql/pglite-pgvector':
         specifier: 0.0.18
-        version: 0.0.18(@electric-sql/pglite@0.5.17)
+        version: 0.0.18(@electric-sql/pglite@0.6.1)
       '@types/bun':
         specifier: 1.4.5
         version: 1.4.5
@@ -215,7 +215,7 @@ importers:
         version: 2.4.2(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@opencode/sdk':
         specifier: 2.4.2
-        version: 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)
+        version: 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)
       hono:
         specifier: 4.13.19
         version: 4.13.19
@@ -231,10 +231,10 @@ importers:
     dependencies:
       '@better-auth/api-key':
         specifier: 1.7.27
-        version: 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(better-auth@1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2)))(better-call@1.4.6(zod@4.6.7))
+        version: 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(better-auth@1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2)))(better-call@1.4.6(zod@4.6.7))
       '@better-auth/drizzle-adapter':
         specifier: 1.7.27
-        version: 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))
+        version: 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))
       '@hono/node-server':
         specifier: 2.1.11
         version: 2.1.11(hono@4.13.19)
@@ -291,7 +291,7 @@ importers:
         version: 6.0.0
       better-auth:
         specifier: 1.7.27
-        version: 1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2))
+        version: 1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2))
       class-variance-authority:
         specifier: 0.7.1
         version: 0.7.1
@@ -303,7 +303,7 @@ importers:
         version: 9.0.0
       drizzle-orm:
         specifier: 0.45.4
-        version: 0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
+        version: 0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
       hono:
         specifier: 4.13.19
         version: 4.13.19
@@ -363,8 +363,8 @@ importers:
         version: 5.1.0(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@electric-sql/pglite':
-        specifier: 0.5.17
-        version: 0.5.17
+        specifier: 0.6.1
+        version: 0.6.1
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -695,6 +695,10 @@ packages:
 
   '@babel/runtime@7.29.15':
     resolution: {integrity: sha512-304gsbbGVmQc+cNGHzwHBlqepYdWLKj3VXCQBGt/EGcV7PUPfKI7kAUNW1FZEOCwlQiLvQjg1JEaAlRQ616h+Q==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/runtime@7.29.16':
+    resolution: {integrity: sha512-LKBjGopxrQE0aFucNL69OyyyF143MOWUULEOftU3oCgyD35Sy84UUpVnt/sNvTb7ZmCyALSt7om+fojlW35zYQ==}
     engines: {node: '>=6.9.0'}
 
   '@babel/types@7.29.15':
@@ -1031,8 +1035,8 @@ packages:
     peerDependencies:
       '@electric-sql/pglite': 0.5.17
 
-  '@electric-sql/pglite@0.5.17':
-    resolution: {integrity: sha512-8SvKjiUjaU+0O0dbxjOfN+jXz14TEqDWbwDkYOW1aQ11y/ph2JvFVI27ABBo5nfw+ZfSqy4hKCNlbnbB1TDE+g==}
+  '@electric-sql/pglite@0.6.1':
+    resolution: {integrity: sha512-vdKk6mgzw8uqouCyPa20eNhPafF1OI5LXTvdWBj2plJhDHT2j5ohDdVdZUClJrWwU5MZZB018z68qZec/JmjRw==}
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -2167,12 +2171,14 @@ packages:
   '@opentelemetry/sdk-trace-base@2.8.0':
     resolution: {integrity: sha512-mhU4jp+vW0mGbFRd+GeXHvmfA4aDqWjBjLC3pE5XMpLs0IE2ryYb019Ts2AQrOq67gaTF25D91+fgvEHDZEnuQ==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 
   '@opentelemetry/sdk-trace-node@2.8.0':
     resolution: {integrity: sha512-nZt9OGufioAc3AfoLTqA9bsAeaMJAictYDdI2VcNQ+PmT+3rfKjAZDZvgPfd8VPX0O5Bw1hdQF6kDK8VSpZiWg==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
@@ -4313,6 +4319,10 @@ packages:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
     engines: {node: '>= 8'}
 
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
+    engines: {node: '>= 8'}
+
   css.escape@1.5.1:
     resolution: {integrity: sha512-YUifsXXuknHlUsmlgyY0PKzgPOr7/FjCePfHNt0jxm83wHZi44VDMQ7/fGNkjY3/jV1MC+1CmZbaHzugyeRtpg==}
 
@@ -5304,6 +5314,10 @@ packages:
     resolution: {integrity: sha512-00LYkM6byILa9eQIx6qoaXCM40xTLd56AZ4vyaPW3YTyb49VZYPo5xsiAq4tuQ54GH4R7gVdYScJ1B7B77PuTg==}
     engines: {node: '>= 12'}
 
+  ip-address@10.7.7:
+    resolution: {integrity: sha512-He15rAs4jip5AEAz7XM9L+S6Y8LBMIDj6YewbYuJfmDnOCKWb+3TLOGnHFBTAIW7wpm5ohtZ+Xyo5PEaG+O2vQ==}
+    engines: {node: '>= 12'}
+
   ipaddr.js@1.9.1:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
@@ -5392,6 +5406,9 @@ packages:
 
   jose@6.2.18:
     resolution: {integrity: sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==}
+
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
@@ -7472,16 +7489,18 @@ snapshots:
 
   '@babel/runtime@7.29.15': {}
 
+  '@babel/runtime@7.29.16': {}
+
   '@babel/types@7.29.15':
     dependencies:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@better-auth/api-key@1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(better-auth@1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2)))(better-call@1.4.6(zod@4.6.7))':
+  '@better-auth/api-key@1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(better-auth@1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2)))(better-call@1.4.6(zod@4.6.7))':
     dependencies:
       '@better-auth/core': 1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
-      better-auth: 1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2))
+      better-auth: 1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2))
       better-call: 1.4.6(zod@4.6.7)
       zod: 4.6.7
 
@@ -7498,12 +7517,12 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@better-auth/drizzle-adapter@1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))':
+  '@better-auth/drizzle-adapter@1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))':
     dependencies:
       '@better-auth/core': 1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
+      drizzle-orm: 0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
 
   '@better-auth/kysely-adapter@1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)':
     dependencies:
@@ -7770,11 +7789,11 @@ snapshots:
     dependencies:
       effect: 4.1.0
 
-  '@electric-sql/pglite-pgvector@0.0.18(@electric-sql/pglite@0.5.17)':
+  '@electric-sql/pglite-pgvector@0.0.18(@electric-sql/pglite@0.6.1)':
     dependencies:
-      '@electric-sql/pglite': 0.5.17
+      '@electric-sql/pglite': 0.6.1
 
-  '@electric-sql/pglite@0.5.17': {}
+  '@electric-sql/pglite@0.6.1': {}
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
@@ -8307,13 +8326,13 @@ snapshots:
       ajv-formats: 3.0.1(ajv@8.20.0)
       content-type: 1.0.5
       cors: 2.8.6
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       eventsource: 3.0.7
       eventsource-parser: 3.1.1
       express: 5.3.0
       express-rate-limit: 8.7.5(express@5.3.0)
       hono: 4.13.19
-      jose: 6.2.18
+      jose: 6.2.19
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.2
       raw-body: 3.0.2
@@ -8539,7 +8558,7 @@ snapshots:
       effect: 4.1.0
       psychoscript: 0.3.0(effect@4.1.0)
 
-  '@opencode/core@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)':
+  '@opencode/core@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)':
     dependencies:
       '@ai-sdk/provider': 3.0.19
       '@effect/platform-node': 4.1.0(effect@4.1.0)(redis@6.2.1(@opentelemetry/api@1.9.0))
@@ -8564,7 +8583,7 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       bun-pty: 0.4.11
       diff: 8.0.4
-      drizzle-orm: 1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(effect@4.1.0)(pg@8.23.1)(zod@4.6.7)
+      drizzle-orm: 1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(effect@4.1.0)(pg@8.23.1)(zod@4.6.7)
       effect: 4.1.0
       fuzzysort: 3.1.0
       gitlab-ai-provider: 6.24.0(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@ai-sdk/provider@3.0.19)(@aws-sdk/credential-provider-node@3.972.98)(@smithy/signature-v4@5.7.5)(graphql@16.14.2)(ws@8.23.0)
@@ -8733,13 +8752,13 @@ snapshots:
       '@standard-schema/spec': 1.1.0
       effect: 4.1.0
 
-  '@opencode/sdk@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)':
+  '@opencode/sdk@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)':
     dependencies:
       '@opencode/client': 2.4.2(effect@4.1.0)
-      '@opencode/core': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)
+      '@opencode/core': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)
       '@opencode/plugin': 2.4.2(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@opencode/schema': 2.4.2
-      '@opencode/server': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)
+      '@opencode/server': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)
       '@opencode/util': 2.4.2(@opentelemetry/semantic-conventions@1.45.0)(redis@6.2.1(@opentelemetry/api@1.9.0))
       effect: 4.1.0
     transitivePeerDependencies:
@@ -8811,14 +8830,14 @@ snapshots:
       - web-tree-sitter
       - ws
 
-  '@opencode/server@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)':
+  '@opencode/server@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)(ws@8.23.0)':
     dependencies:
       '@effect/platform-node': 4.1.0(effect@4.1.0)(redis@6.2.1(@opentelemetry/api@1.9.0))
       '@effect/platform-node-shared': 4.1.0(effect@4.1.0)
-      '@opencode/core': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)
+      '@opencode/core': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)
       '@opencode/protocol': 2.4.2
       '@opencode/schema': 2.4.2
-      '@opencode/simulation': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)
+      '@opencode/simulation': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)
       '@opencode/util': 2.4.2(@opentelemetry/semantic-conventions@1.45.0)(redis@6.2.1(@opentelemetry/api@1.9.0))
       effect: 4.1.0
     transitivePeerDependencies:
@@ -8890,10 +8909,10 @@ snapshots:
       - web-tree-sitter
       - ws
 
-  '@opencode/simulation@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)':
+  '@opencode/simulation@2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(typescript@7.0.2)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(web-tree-sitter@0.25.10)':
     dependencies:
       '@opencode/ai': 2.4.2
-      '@opencode/core': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)
+      '@opencode/core': 2.4.2(@ai-sdk/provider-utils@4.0.62(zod@4.6.7))(@aws-sdk/credential-provider-node@3.972.98)(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(@smithy/signature-v4@5.7.5)(@types/pg@8.23.1)(bun-types@1.4.5)(graphql@16.14.2)(pg@8.23.1)(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(ws@8.23.0)
       '@opencode/plugin': 2.4.2(@opentelemetry/semantic-conventions@1.45.0)(@opentui/core@0.9.9(typescript@7.0.2)(web-tree-sitter@0.25.10))(redis@6.2.1(@opentelemetry/api@1.9.0))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@opencode/protocol': 2.4.2
       '@opencode/util': 2.4.2(@opentelemetry/semantic-conventions@1.45.0)(redis@6.2.1(@opentelemetry/api@1.9.0))
@@ -10098,7 +10117,7 @@ snapshots:
   '@testing-library/dom@10.4.1':
     dependencies:
       '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.15
+      '@babel/runtime': 7.29.16
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
       dom-accessibility-api: 0.5.16
@@ -10675,10 +10694,10 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  better-auth@1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2)):
+  better-auth@1.7.27(@opentelemetry/api@1.9.0)(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vue@3.5.46(typescript@7.0.2)):
     dependencies:
       '@better-auth/core': 1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))
+      '@better-auth/drizzle-adapter': 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1))
       '@better-auth/kysely-adapter': 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)
       '@better-auth/memory-adapter': 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.27(@better-auth/core@1.7.27(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -10696,7 +10715,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       drizzle-kit: 0.31.11
-      drizzle-orm: 0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
+      drizzle-orm: 0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1)
       pg: 8.23.1
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -10913,6 +10932,12 @@ snapshots:
       - encoding
 
   cross-spawn@7.0.6:
+    dependencies:
+      path-key: 3.1.1
+      shebang-command: 2.0.0
+      which: 2.0.2
+
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -11191,20 +11216,20 @@ snapshots:
       esbuild: 0.25.12
       tsx: 4.23.15
 
-  drizzle-orm@0.45.4(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1):
+  drizzle-orm@0.45.4(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(kysely@0.29.9)(pg@8.23.1):
     optionalDependencies:
-      '@electric-sql/pglite': 0.5.17
+      '@electric-sql/pglite': 0.6.1
       '@opentelemetry/api': 1.9.0
       '@types/pg': 8.23.1
       bun-types: 1.4.5
       kysely: 0.29.9
       pg: 8.23.1
 
-  drizzle-orm@1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@electric-sql/pglite@0.5.17)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(effect@4.1.0)(pg@8.23.1)(zod@4.6.7):
+  drizzle-orm@1.0.0-rc.5-169397b(@effect/sql-sqlite-bun@4.1.0(effect@4.1.0))(@effect/sql-sqlite-node@4.1.0(effect@4.1.0))(@electric-sql/pglite@0.6.1)(@opentelemetry/api@1.9.0)(@types/pg@8.23.1)(bun-types@1.4.5)(effect@4.1.0)(pg@8.23.1)(zod@4.6.7):
     optionalDependencies:
       '@effect/sql-sqlite-bun': 4.1.0(effect@4.1.0)
       '@effect/sql-sqlite-node': 4.1.0(effect@4.1.0)
-      '@electric-sql/pglite': 0.5.17
+      '@electric-sql/pglite': 0.6.1
       '@opentelemetry/api': 1.9.0
       '@types/pg': 8.23.1
       bun-types: 1.4.5
@@ -11431,7 +11456,7 @@ snapshots:
     dependencies:
       debug: 4.4.3
       express: 5.3.0
-      ip-address: 10.7.6
+      ip-address: 10.7.7
     transitivePeerDependencies:
       - supports-color
 
@@ -11909,6 +11934,8 @@ snapshots:
 
   ip-address@10.7.6: {}
 
+  ip-address@10.7.7: {}
+
   ipaddr.js@1.9.1: {}
 
   is-alphabetical@2.0.1: {}
@@ -11971,6 +11998,8 @@ snapshots:
   jose@6.0.11: {}
 
   jose@6.2.18: {}
+
+  jose@6.2.19: {}
 
   js-tokens@4.0.0: {}
 
