@@ -64,7 +64,7 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite": "0.6.1",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
