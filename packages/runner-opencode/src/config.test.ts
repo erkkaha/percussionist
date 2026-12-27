@@ -4,6 +4,7 @@ import {
   apiCredentials,
   buildConfigContent,
   envCredentials,
+  oauthCredentials,
   parseAgentFile,
 } from './config.js';
 
@@ -143,6 +144,52 @@ describe('buildConfigContent', () => {
     expect(cfg.agent.extra).toEqual({ prompt: 'E' });
   });
 
+  test('classifies OpenCode 2 auth export entries and skips inactive ones', () => {
+    const authV2 = JSON.stringify([
+      {
+        id: 'cred_1',
+        integrationID: 'opencode',
+        label: 'Default',
+        active: true,
+        value: {
+          type: 'oauth',
+          methodID: 'device',
+          refresh: 'r',
+          access: 'a',
+          expires: 1234,
+          metadata: { server: 'https://opencode.ai/console' },
+        },
+      },
+      {
+        integrationID: 'opencode-go',
+        label: 'service',
+        active: true,
+        value: { type: 'key', key: 'sk-go' },
+      },
+      {
+        integrationID: 'openai',
+        active: false,
+        value: {
+          type: 'oauth',
+          methodID: 'chatgpt-browser',
+          refresh: 'r2',
+          access: 'a2',
+          expires: 1,
+        },
+      },
+      { integrationID: 'custom', active: true, value: { type: 'external', methodID: 'x' } },
+    ]);
+    const r = buildConfigContent({ authContent: authV2 });
+    expect(r.content).toBe('{}');
+    expect(r.notes).toContain(
+      'auth: opencode oauth credential (device) will be registered with the SDK',
+    );
+    expect(r.notes).toContain('auth: opencode-go api key will be registered with the SDK');
+    expect(r.warnings).toEqual([
+      'auth: custom credential of type "external" cannot be injected into the embedded host — ignored',
+    ]);
+  });
+
   test('invalid JSON inputs are reported, not thrown', () => {
     const r = buildConfigContent({ configContent: '{nope', authContent: 'x' });
     expect(r.content).toBe('{}');
@@ -160,6 +207,29 @@ describe('apiCredentials', () => {
     expect(apiCredentials(auth)).toEqual([{ providerID: 'opencode-go', key: 'sk-go' }]);
     expect(apiCredentials('{oops')).toEqual([]);
     expect(apiCredentials(undefined)).toEqual([]);
+  });
+
+  test('returns key entries from an OpenCode 2 auth export array', () => {
+    const auth = JSON.stringify([
+      {
+        integrationID: 'opencode',
+        label: 'service',
+        active: true,
+        value: { type: 'key', key: 'sk-service' },
+      },
+      {
+        integrationID: 'opencode-go',
+        active: false,
+        value: { type: 'key', key: 'sk-off' },
+      },
+      { integrationID: 'bad', active: true, value: { type: 'key', key: '' } },
+      {
+        integrationID: 'oc',
+        active: true,
+        value: { type: 'oauth', methodID: 'device', refresh: 'r', access: 'a', expires: 1 },
+      },
+    ]);
+    expect(apiCredentials(auth)).toEqual([{ providerID: 'opencode', key: 'sk-service' }]);
   });
 });
 
@@ -185,5 +255,116 @@ describe('envCredentials', () => {
     });
     expect(r.warnings).toEqual([]);
     expect(r.notes.some((n) => n.includes('GITHUB_TOKEN'))).toBe(true);
+  });
+
+  test('does not treat OpenCode 2 oauth entries as GITHUB_TOKEN', () => {
+    const auth = JSON.stringify([
+      {
+        integrationID: 'github-copilot',
+        active: true,
+        value: { type: 'oauth', methodID: 'device', refresh: 'gho_r', access: 'gho_r', expires: 0 },
+      },
+    ]);
+    expect(envCredentials(auth)).toEqual([]);
+  });
+});
+
+describe('oauthCredentials', () => {
+  test('parses active oauth entries from an OpenCode 2 auth export', () => {
+    const auth = JSON.stringify([
+      {
+        id: 'cred_1',
+        integrationID: 'opencode',
+        label: 'Default',
+        active: true,
+        value: {
+          type: 'oauth',
+          methodID: 'device',
+          refresh: 'refresh-token',
+          access: 'access-token',
+          expires: 1798733828337,
+          metadata: { server: 'https://opencode.ai/console', accountID: 'acc_1' },
+        },
+      },
+      {
+        integrationID: 'github-copilot',
+        active: true,
+        value: { type: 'oauth', methodID: 'device', refresh: 'r', access: 'a', expires: 0 },
+      },
+      {
+        integrationID: 'openai',
+        active: false,
+        value: {
+          type: 'oauth',
+          methodID: 'chatgpt-browser',
+          refresh: 'r',
+          access: 'a',
+          expires: 1,
+        },
+      },
+      { integrationID: 'external', active: true, value: { type: 'external', methodID: 'x' } },
+      {
+        integrationID: 'broken',
+        active: true,
+        value: { type: 'oauth', methodID: 'device', refresh: 'r', access: 'a', expires: -1 },
+      },
+      {
+        integrationID: 'float',
+        active: true,
+        value: { type: 'oauth', methodID: 'device', refresh: 'r', access: 'a', expires: 1.5 },
+      },
+    ]);
+    expect(oauthCredentials(auth)).toEqual([
+      {
+        providerID: 'opencode',
+        methodID: 'device',
+        refresh: 'refresh-token',
+        access: 'access-token',
+        expires: 1798733828337,
+        metadata: { server: 'https://opencode.ai/console', accountID: 'acc_1' },
+        label: 'Default',
+      },
+      {
+        providerID: 'github-copilot',
+        methodID: 'device',
+        refresh: 'r',
+        access: 'a',
+        expires: 0,
+      },
+    ]);
+  });
+
+  test('maps legacy v1 oauth entries to their v2 methods and metadata', () => {
+    const auth = JSON.stringify({
+      openai: { type: 'oauth', refresh: 'r1', access: 'a1', expires: 5, accountId: 'acc_1' },
+      anthropic: {
+        type: 'oauth',
+        refresh: 'r2',
+        access: 'a2',
+        expires: 6,
+        enterpriseUrl: 'https://ghe.example',
+      },
+      'github-copilot': { type: 'oauth', refresh: 'gho', access: 'gho' },
+    });
+    expect(oauthCredentials(auth)).toEqual([
+      {
+        providerID: 'openai',
+        methodID: 'chatgpt-browser',
+        refresh: 'r1',
+        access: 'a1',
+        expires: 5,
+        metadata: { accountID: 'acc_1' },
+      },
+      {
+        providerID: 'anthropic',
+        methodID: 'oauth',
+        refresh: 'r2',
+        access: 'a2',
+        expires: 6,
+        metadata: { enterpriseUrl: 'https://ghe.example' },
+      },
+    ]);
+    expect(oauthCredentials('{oops')).toEqual([]);
+    expect(oauthCredentials(undefined)).toEqual([]);
   });
 });

@@ -4,24 +4,25 @@
 //   OPENCODE_CONFIG_CONTENT  cluster opencode.json (providers, models, mcp) —
 //                            v1 schema; the SDK normalizes it (provider→providers,
 //                            npm→package, options→settings, mcp→mcp.servers).
-//   OPENCODE_AUTH_CONTENT    v1 auth.json: { "<provider>": { type, key | oauth… } }
+//   OPENCODE_AUTH_CONTENT    credentials blob: either v1 auth.json
+//                            ({ "<provider>": { type, key | oauth… } }) or an
+//                            OpenCode 2 `opencode auth export` array
+//                            ([{ integrationID, label?, active?, value }]).
 //   agents/*.md              ClusterAgent files mounted by the operator, in
 //                            opencode's agent-file format (frontmatter + prompt).
 //
 // Two things v2 no longer does for us:
 //   - It has no OPENCODE_AUTH_CONTENT. Credentials live in its database, and
-//     the embedded host's database is in-memory. API keys are therefore
-//     registered at runtime through the SDK's integration API (see
-//     RunnerHost.connectCredentials); the auth file is also materialized at the
-//     legacy path so v2's legacy-credential import can pick up anything else
-//     (OAuth entries) if it runs.
+//     the embedded host's database is in-memory (so its legacy auth.json import
+//     never runs). API keys and OAuth credentials are therefore registered at
+//     runtime through the SDK (see RunnerHost.connectCredentials). OpenCode
+//     2.6+ stores OpenCode account / Console sign-ins as an OAuth credential
+//     under integration `opencode`; those are passed through `credential.create`
+//     with the exported methodID/metadata.
 //   - Agent files in the XDG config directory were not observed to load in
 //     2.0.10 (see the spike notes), so agents are inlined under the legacy
 //     `agent` key, which v2 migrates to `agents`.
 
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 export type AgentFile = { name: string; content: string };
@@ -114,30 +115,29 @@ export function buildConfigContent(opts: BuildConfigOptions): BuildConfigResult 
   // settings.apiKey` entry makes the catalog provider's models appear in
   // model.list before the connection registered through integration.connect.key
   // is routable, which defeats RunnerHost's readiness check (observed in-cluster:
-  // "Model unavailable" on the first prompt). Keys go through apiCredentials()
-  // → RunnerHost instead; this block only reports what cannot be registered.
+  // "Model unavailable" on the first prompt). Keys and OAuth credentials go
+  // through parseAuthContent() → RunnerHost instead; this block only reports
+  // what cannot be registered.
   if (opts.authContent && opts.authContent.trim() !== '') {
-    let auth: Json = {};
-    try {
-      auth = asObject(JSON.parse(opts.authContent));
-    } catch (e) {
-      warnings.push(
-        `auth: OPENCODE_AUTH_CONTENT is not valid JSON — ignored (${e instanceof Error ? e.message : String(e)})`,
+    const parsed = parseAuthContent(opts.authContent);
+    if (parsed.error) {
+      warnings.push(`auth: OPENCODE_AUTH_CONTENT is not valid JSON — ignored (${parsed.error})`);
+    }
+    for (const cred of parsed.api) {
+      notes.push(`auth: ${cred.providerID} api key will be registered with the SDK`);
+    }
+    for (const cred of parsed.env) {
+      notes.push(`auth: ${cred.providerID} token will be exposed as ${cred.env}`);
+    }
+    for (const cred of parsed.oauth) {
+      notes.push(
+        `auth: ${cred.providerID} oauth credential (${cred.methodID}) will be registered with the SDK`,
       );
     }
-    for (const [providerID, raw] of Object.entries(auth)) {
-      const entry = asObject(raw);
-      if (entry.type === 'api' && typeof entry.key === 'string') {
-        notes.push(`auth: ${providerID} api key will be registered with the SDK`);
-      } else if (OAUTH_ENV_CREDENTIALS[providerID]) {
-        notes.push(
-          `auth: ${providerID} token will be exposed as ${OAUTH_ENV_CREDENTIALS[providerID]?.env}`,
-        );
-      } else {
-        warnings.push(
-          `auth: ${providerID} credential of type "${String(entry.type)}" cannot be injected into the embedded host; relying on the legacy auth.json import`,
-        );
-      }
+    for (const cred of parsed.unsupported) {
+      warnings.push(
+        `auth: ${cred.providerID} credential of type "${cred.type}" cannot be injected into the embedded host — ignored`,
+      );
     }
   }
 
@@ -180,74 +180,172 @@ export function buildConfigContent(opts: BuildConfigOptions): BuildConfigResult 
  * v1 `type: oauth` entries that are really a long-lived token the SDK can take
  * from the environment. OpenCode 1.x stored the GitHub device-flow token
  * (`gho_…`, expires 0) under github-copilot's `refresh`/`access` and minted
- * short-lived Copilot tokens from it; OpenCode 2 has no key method for that
- * integration but reads the same token from GITHUB_TOKEN.
+ * short-lived Copilot tokens from it. Keep that mapping for legacy v1 blobs;
+ * OpenCode 2 exports store GitHub Copilot device credentials as oauth entries
+ * with a methodID, which are registered directly via the SDK.
  */
 export const OAUTH_ENV_CREDENTIALS: Record<string, { env: string; fields: string[] }> = {
   'github-copilot': { env: 'GITHUB_TOKEN', fields: ['refresh', 'access'] },
 };
 
 export type EnvCredential = { providerID: string; env: string; value: string };
+export type ApiCredential = { providerID: string; key: string };
+export type OAuthCredential = {
+  providerID: string;
+  methodID: string;
+  refresh: string;
+  access: string;
+  expires: number;
+  metadata?: Record<string, unknown>;
+  label?: string;
+};
 
-/** Env-var credentials derived from oauth entries (see OAUTH_ENV_CREDENTIALS). */
-export function envCredentials(authContent: string | undefined): EnvCredential[] {
-  if (!authContent || authContent.trim() === '') return [];
-  let auth: Json;
-  try {
-    auth = asObject(JSON.parse(authContent));
-  } catch {
-    return [];
-  }
-  const out: EnvCredential[] = [];
-  for (const [providerID, raw] of Object.entries(auth)) {
-    const map = OAUTH_ENV_CREDENTIALS[providerID];
-    const entry = asObject(raw);
-    if (!map || entry.type !== 'oauth') continue;
-    const value = map.fields.map((f) => entry[f]).find((v) => typeof v === 'string' && v !== '');
-    if (typeof value === 'string') out.push({ providerID, env: map.env, value });
-  }
-  return out;
+type UnsupportedCredential = { providerID: string; type: string };
+
+type ParsedAuth = {
+  /** JSON parse/shape error, if any. */
+  error?: string;
+  api: ApiCredential[];
+  env: EnvCredential[];
+  oauth: OAuthCredential[];
+  unsupported: UnsupportedCredential[];
+};
+
+/** Method IDs OpenCode 2's legacy auth.json migration assigns to v1 providers. */
+function legacyOAuthMethodID(providerID: string): string {
+  if (providerID === 'openai') return 'chatgpt-browser';
+  if (['github-copilot', 'opencode', 'xai'].includes(providerID)) return 'device';
+  return 'oauth';
 }
 
-/** The `type: api` entries of a v1 auth.json, for RunnerHost credential registration. */
-export function apiCredentials(
-  authContent: string | undefined,
-): Array<{ providerID: string; key: string }> {
-  if (!authContent || authContent.trim() === '') return [];
-  let auth: Json;
+function nonNegativeInt(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : undefined;
+}
+
+function parseAuthContent(authContent: string | undefined): ParsedAuth {
+  const out: ParsedAuth = { api: [], env: [], oauth: [], unsupported: [] };
+  if (!authContent || authContent.trim() === '') return out;
+
+  let root: unknown;
   try {
-    auth = asObject(JSON.parse(authContent));
-  } catch {
-    return [];
+    root = JSON.parse(authContent);
+  } catch (e) {
+    out.error = e instanceof Error ? e.message : String(e);
+    return out;
   }
-  const out: Array<{ providerID: string; key: string }> = [];
+
+  if (Array.isArray(root)) {
+    // OpenCode 2 `opencode auth export`: [{ integrationID, label, active, value }]
+    for (const raw of root) {
+      const entry = asObject(raw);
+      const providerID = typeof entry.integrationID === 'string' ? entry.integrationID : '';
+      if (!providerID) continue;
+      if (entry.active === false) continue;
+      const value = asObject(entry.value);
+      const type = typeof value.type === 'string' ? value.type : 'unknown';
+      if (type === 'key') {
+        if (typeof value.key === 'string' && value.key !== '') {
+          out.api.push({ providerID, key: value.key });
+        } else {
+          out.unsupported.push({ providerID, type });
+        }
+      } else if (type === 'oauth') {
+        const methodID = typeof value.methodID === 'string' ? value.methodID : '';
+        const refresh = typeof value.refresh === 'string' ? value.refresh : '';
+        const access = typeof value.access === 'string' ? value.access : '';
+        const expires = nonNegativeInt(value.expires);
+        if (methodID && refresh && access && expires !== undefined) {
+          const metadata = asObject(value.metadata);
+          const label = typeof entry.label === 'string' && entry.label ? entry.label : undefined;
+          out.oauth.push({
+            providerID,
+            methodID,
+            refresh,
+            access,
+            expires,
+            ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
+            ...(label ? { label } : {}),
+          });
+        } else {
+          out.unsupported.push({ providerID, type });
+        }
+      } else {
+        // `external` credentials reference secrets managed outside the store.
+        out.unsupported.push({ providerID, type });
+      }
+    }
+    return out;
+  }
+
+  const auth = asObject(root);
+  if (!root || typeof root !== 'object') {
+    out.error = 'expected a JSON object or array';
+    return out;
+  }
+
+  // v1 auth.json: { "<provider>": { type: "api", key } | { type: "oauth", … } }
   for (const [providerID, raw] of Object.entries(auth)) {
     const entry = asObject(raw);
-    if (entry.type === 'api' && typeof entry.key === 'string' && entry.key !== '') {
-      out.push({ providerID, key: entry.key });
+    const type = typeof entry.type === 'string' ? entry.type : 'unknown';
+    if (type === 'api') {
+      if (typeof entry.key === 'string' && entry.key !== '') {
+        out.api.push({ providerID, key: entry.key });
+      } else {
+        out.unsupported.push({ providerID, type });
+      }
+    } else if (type === 'oauth') {
+      const envMap = OAUTH_ENV_CREDENTIALS[providerID];
+      if (envMap) {
+        const value = envMap.fields
+          .map((f) => entry[f])
+          .find((v): v is string => typeof v === 'string' && v !== '');
+        if (value) {
+          out.env.push({ providerID, env: envMap.env, value });
+        } else {
+          out.unsupported.push({ providerID, type });
+        }
+        continue;
+      }
+      const refresh = typeof entry.refresh === 'string' ? entry.refresh : '';
+      const access = typeof entry.access === 'string' ? entry.access : '';
+      const expires = nonNegativeInt(entry.expires);
+      if (refresh && access && expires !== undefined) {
+        const metadata: Record<string, unknown> = {};
+        if (typeof entry.accountId === 'string' && entry.accountId !== '') {
+          metadata.accountID = entry.accountId;
+        }
+        if (typeof entry.enterpriseUrl === 'string' && entry.enterpriseUrl !== '') {
+          metadata.enterpriseUrl = entry.enterpriseUrl;
+        }
+        out.oauth.push({
+          providerID,
+          methodID: legacyOAuthMethodID(providerID),
+          refresh,
+          access,
+          expires,
+          ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
+        });
+      } else {
+        out.unsupported.push({ providerID, type });
+      }
+    } else {
+      out.unsupported.push({ providerID, type });
     }
   }
   return out;
 }
 
-/**
- * Write the v1 auth blob where OpenCode 2 looks for legacy credentials
- * (`<data dir>/opencode/auth.json`). Returns the path written, or undefined.
- */
-export function materializeAuthFile(
-  authContent: string | undefined,
-  dataDir?: string,
-): string | undefined {
-  if (!authContent || authContent.trim() === '') return undefined;
-  const base =
-    dataDir ?? process.env.XDG_DATA_HOME ?? join(process.env.HOME ?? homedir(), '.local', 'share');
-  const path = join(base, 'opencode', 'auth.json');
-  try {
-    JSON.parse(authContent);
-    mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, authContent, { mode: 0o600 });
-    return path;
-  } catch {
-    return undefined;
-  }
+/** Env-var credentials derived from v1 oauth entries (see OAUTH_ENV_CREDENTIALS). */
+export function envCredentials(authContent: string | undefined): EnvCredential[] {
+  return parseAuthContent(authContent).env;
+}
+
+/** API keys from a v1 auth.json or OpenCode 2 auth export, for RunnerHost. */
+export function apiCredentials(authContent: string | undefined): ApiCredential[] {
+  return parseAuthContent(authContent).api;
+}
+
+/** OAuth credentials from a v1 auth.json or OpenCode 2 auth export, for RunnerHost. */
+export function oauthCredentials(authContent: string | undefined): OAuthCredential[] {
+  return parseAuthContent(authContent).oauth;
 }
