@@ -43,10 +43,12 @@ beatctl github-token create --token ghp_xxxxx -n percussionist
 kubectl get secret agent-auth -n percussionist
 ```
 
-If missing:
+If missing (or after refreshing OpenCode auth):
 ```bash
-opencode auth login github-copilot
+opencode auth login opencode --method device   # OpenCode Go / Console
+# or: opencode auth login github-copilot
 beatctl auth import
+kubectl -n percussionist rollout restart deploy/percussionist-manager
 ```
 
 ## Verify All Secrets

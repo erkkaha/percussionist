@@ -14,7 +14,8 @@
 //
 //   workstation: `opencode auth login <provider>`   (once, interactively)
 //   workstation: `beatctl auth import`              (copy into cluster)
-//   cluster:     spec.secrets.authSecret            (operator wires env)
+//   cluster:     spec.secrets.authSecret            (run pods, wired by operator)
+//                manager Deployment env             (embedded manager agent)
 //   pod:         runner-opencode reads OPENCODE_AUTH_CONTENT (zero config)
 //
 // Default behaviour is "import every active provider found locally" because
@@ -402,6 +403,9 @@ export async function runAuthImport(opts: AuthImportOpts): Promise<void> {
   console.error(
     `\nOr with beatctl submit --auth-secret ${opts.name}${opts.key !== 'auth.json' ? ` --auth-key ${opts.key}` : ''}.`,
   );
+  console.error(`\nRun pods pick up the new credentials on their next run.`);
+  console.error(`Restart the manager so its embedded OpenCode host reloads them:`);
+  console.error(`  kubectl -n ${opts.namespace} rollout restart deploy/percussionist-manager`);
 }
 
 // ---------------------------------------------------------------------------

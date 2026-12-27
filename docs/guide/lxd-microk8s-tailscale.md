@@ -336,7 +336,14 @@ or pass `--file` with `opencode auth export` output) and writes an Opaque
 Secret; it does not print token values. For OpenCode Go / Console, filter with
 `--provider opencode` (the credential integration ID) even though run specs
 still use `opencode-go/<model>`. Re-run it after refreshing provider
-credentials.
+credentials. Worker runs pick up the Secret when they start; restart the
+persistent manager pod after importing so its embedded manager agent reloads
+`OPENCODE_AUTH_CONTENT`:
+
+```bash
+kubectl -n "$NAMESPACE" rollout restart deploy/percussionist-manager
+```
+
 Reference the Secret from `ClusterSettings`, a `Project`, or an individual
 `Run` as appropriate:
 

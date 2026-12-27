@@ -24,6 +24,7 @@ import {
   runGithubAllow,
 } from '../src/auth-keys.ts';
 import { pollForToken } from '../src/auth-login.ts';
+import * as kubeCli from '../src/kube.js';
 import { clearSession, readSession, writeSession } from '../src/web-client.ts';
 
 // ---------------------------------------------------------------------------
@@ -394,6 +395,36 @@ describe('runAuthImport', () => {
   afterEach(() => {
     exitSpy.mockRestore();
     stderr.restore();
+  });
+
+  it('reminds to restart the manager after updating the Secret', async () => {
+    const file = makeAuthFile({ openai: { type: 'api', key: 'sk-secret' } });
+    let created: unknown;
+    const core = {
+      readNamespacedSecret: async () => {
+        throw notFound();
+      },
+      createNamespacedSecret: async (args: unknown) => {
+        created = args;
+      },
+    };
+    const loadKubeSpy = spyOn(kubeCli, 'loadKube').mockReturnValue({ core } as never);
+    try {
+      await runAuthImport({
+        namespace: 'percussionist',
+        name: 'agent-auth',
+        key: 'auth.json',
+        file,
+      });
+    } finally {
+      loadKubeSpy.mockRestore();
+      cleanupTmp(path.dirname(file));
+    }
+    expect(created).toBeDefined();
+    const out = stderr.lines.join('\n');
+    expect(out).toContain('Secret created.');
+    expect(out).toContain('Run pods pick up the new credentials on their next run.');
+    expect(out).toContain('kubectl -n percussionist rollout restart deploy/percussionist-manager');
   });
 
   it('--dry-run imports every provider found in the auth file without touching kube', async () => {

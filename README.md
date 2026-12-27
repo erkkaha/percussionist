@@ -1265,6 +1265,17 @@ is replaced, so other keys in the Secret survive. That matters because
 operator injects the engine-appropriate key per run, so a project whose
 agents mix `claude-code/*` and opencode models needs no per-engine wiring.
 
+The **manager agent** uses the same `agent-auth` Secret and the same embedded
+OpenCode runner, so importing credentials covers worker runs and manager chat,
+decision-making, and gossip. New run pods pick up the Secret when they start;
+the persistent manager pod reads `OPENCODE_AUTH_CONTENT` once at container
+start, so restart it after importing credentials (or after upgrading the
+manager image):
+
+```bash
+kubectl -n percussionist rollout restart deploy/percussionist-manager
+```
+
 ### Referencing from a run
 
 ```yaml

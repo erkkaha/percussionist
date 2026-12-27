@@ -281,6 +281,15 @@ Manage OpenCode provider credentials, dashboard sign-in, and agent API keys.
 beatctl auth import                           # copy local OpenCode credentials to cluster Secret
 ```
 
+`auth import` reads active credentials from OpenCode 2's local
+`opencode.db` (or `--file` from `opencode auth export`), falling back to a
+legacy `auth.json`; the Secret key remains `auth.json`. Restart the manager
+after importing so its embedded OpenCode host reloads `OPENCODE_AUTH_CONTENT`:
+
+```bash
+kubectl -n percussionist rollout restart deploy/percussionist-manager
+```
+
 Signing in. The CLI uses the OAuth 2.0 device grant: it prints a code, you
 approve it in an already-signed-in browser, and the CLI receives a session.
 
