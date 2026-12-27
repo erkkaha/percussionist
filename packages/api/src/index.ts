@@ -300,8 +300,9 @@ export const SecretsRefSchema = z
     // (ANTHROPIC_API_KEY, OPENAI_API_KEY, etc.)
     llmKeysSecret: z.string().optional(),
 
-    // Reference to a Secret whose `key` holds opencode's auth.json.
-    // Projected as OPENCODE_AUTH_CONTENT env var into the runner.
+    // Reference to a Secret whose `key` holds OpenCode credentials (v1 auth.json
+    // object or v2 `opencode auth export` array). Projected as
+    // OPENCODE_AUTH_CONTENT env var into the runner.
     authSecret: z
       .object({
         name: z.string().min(1),

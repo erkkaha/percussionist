@@ -160,9 +160,12 @@ program
   .option('--llm-keys-secret <name>', 'Secret with provider API keys')
   .option(
     '--auth-secret <name>',
-    'Secret with opencode auth.json (created by `beatctl auth import`)',
+    'Secret with OpenCode credentials (created by `beatctl auth import`)',
   )
-  .option('--auth-key <key>', 'key inside --auth-secret holding auth.json (default: auth.json)')
+  .option(
+    '--auth-key <key>',
+    'key inside --auth-secret holding OpenCode credentials (default: auth.json)',
+  )
   .option('--git-url <url>', 'git repository URL (ssh or https)')
   .option('--git-ref <ref>', 'branch, tag, or commit SHA to clone')
   .option('--git-author-name <name>', 'git commit author name for in-run commits')
@@ -297,10 +300,10 @@ const auth = program.command('auth').description('manage opencode provider crede
 
 auth
   .command('import')
-  .description('copy your local opencode auth.json into a cluster Secret')
+  .description('copy local OpenCode credentials into a cluster Secret')
   .option('-n, --namespace <ns>', 'namespace', DEFAULT_NAMESPACE)
   .option('--name <name>', 'Secret name to create/update', 'agent-auth')
-  .option('--key <key>', 'key inside the Secret that holds auth.json', 'auth.json')
+  .option('--key <key>', 'key inside the Secret that holds credentials', 'auth.json')
   .option(
     '-p, --provider <id>',
     'import only this provider (repeatable); default: all',
@@ -308,7 +311,7 @@ auth
   )
   .option(
     '--file <path>',
-    'override the auth.json source path (default: $XDG_DATA_HOME/opencode/auth.json)',
+    'read from an exported JSON file instead of $XDG_DATA_HOME/opencode/opencode.db',
   )
   .option('--dry-run', "print what would be imported; don't touch the cluster")
   .action(runAuthImport);
@@ -466,7 +469,7 @@ project
     'Secret with GitHub token for gh CLI auth (create with `beatctl github-token create`)',
   )
   .option('--llm-keys-secret <name>', 'Secret with provider API keys')
-  .option('--auth-secret <name>', 'Secret with opencode auth.json (from `beatctl auth import`)')
+  .option('--auth-secret <name>', 'Secret with OpenCode credentials (from `beatctl auth import`)')
   .option('--auth-key <key>', 'key inside --auth-secret (default: auth.json)')
   .option('-m, --model <model>', 'default model (e.g. anthropic/claude-sonnet-4)')
   .option('--agent <agent>', 'default agent (e.g. build, plan)')

@@ -1,27 +1,32 @@
-// `beatctl auth import` — push the user's local opencode auth.json into
-// a cluster Secret so run pods can consume it via OPENCODE_AUTH_CONTENT.
+// `beatctl auth import` — push the user's local OpenCode credentials into
+// a cluster Secret so run pods can consume them via OPENCODE_AUTH_CONTENT.
 //
 // Why this exists
 // ---------------
-// Several opencode providers only auth via OAuth device-code flow (GitHub
-// Copilot, ChatGPT Plus, Claude Pro). There's no static API key to drop
-// into `llmKeysSecret`. The resulting credentials land in
-// $XDG_DATA_HOME/opencode/auth.json on the workstation where the user ran
-// `opencode auth login <provider>`. opencode also respects an
-// `OPENCODE_AUTH_CONTENT` env var holding the same JSON — so the path is:
+// Several OpenCode providers only auth via OAuth device-code flows (GitHub
+// Copilot, ChatGPT Plus, Claude Pro, and OpenCode Console / Go subscriptions).
+// There's no static API key to drop into `llmKeysSecret`. OpenCode 1.x stored
+// them in $XDG_DATA_HOME/opencode/auth.json; OpenCode 2 stores them in
+// $XDG_DATA_HOME/opencode/opencode.db and can print them in the same shape as
+// `opencode auth export` (a JSON array). The cluster Secret is projected into
+// run pods as `OPENCODE_AUTH_CONTENT`, which runner-opencode accepts in either
+// shape and registers with the embedded SDK:
 //
-//   workstation: `opencode auth login github-copilot`   (once, interactively)
-//   workstation: `beatctl auth import`                  (copy into cluster)
-//   cluster:     spec.secrets.authSecret        (operator wires env)
-//   pod:         opencode reads OPENCODE_AUTH_CONTENT   (zero config)
+//   workstation: `opencode auth login <provider>`   (once, interactively)
+//   workstation: `beatctl auth import`              (copy into cluster)
+//   cluster:     spec.secrets.authSecret            (operator wires env)
+//   pod:         runner-opencode reads OPENCODE_AUTH_CONTENT (zero config)
 //
-// Default behaviour is "import every provider found locally" because
+// Default behaviour is "import every active provider found locally" because
 // that's what most users want the first time. Filter with `--provider`.
+// `--file` accepts either a legacy auth.json object or `opencode auth export`
+// output.
 
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import type { CoreV1Api, V1Secret } from '@kubernetes/client-node';
 import { PatchStrategy, setHeaderOptions } from '@kubernetes/client-node';
 import { patchWebAuthSecret } from './auth-keys.js';
@@ -36,50 +41,199 @@ export interface AuthImportOpts {
   dryRun?: boolean;
 }
 
-// opencode's auth.json shape (subset we need). We don't re-validate the
-// entries — that's opencode's job. We just pass the blob through.
-type AuthEntry = Record<string, unknown>;
+// We don't re-validate credential values — that's OpenCode's job. We just pass
+// the blob through in whichever shape the source used.
+type Json = Record<string, unknown>;
+type AuthEntry = Json;
 type AuthFile = Record<string, AuthEntry>;
+export type AuthCredentialV2 = {
+  [key: string]: unknown;
+  integrationID: string;
+  value: AuthEntry;
+};
+type ParsedAuth =
+  | { format: 'v1'; entries: AuthFile }
+  | { format: 'v2'; entries: AuthCredentialV2[] };
+type LoadedAuth = { parsed: ParsedAuth; source: string };
 
-// Exported for unit tests.
-export function authJsonPath(override?: string): string {
-  if (override) return override;
+function isRecord(value: unknown): value is Json {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function dataDir(): string {
   // Honour $XDG_DATA_HOME first (opencode does the same), fall back to
   // the Linux/macOS default of ~/.local/share. Windows is outside
   // percussionist's support surface.
   const xdg = process.env.XDG_DATA_HOME;
-  const base = xdg && xdg.length > 0 ? xdg : path.join(os.homedir(), '.local', 'share');
-  return path.join(base, 'opencode', 'auth.json');
+  return xdg && xdg.length > 0 ? xdg : path.join(os.homedir(), '.local', 'share');
 }
 
-function readAuth(file: string): AuthFile {
-  let raw: string;
+// Exported for unit tests.
+export function authJsonPath(override?: string): string {
+  if (override) return override;
+  return path.join(dataDir(), 'opencode', 'auth.json');
+}
+
+/** OpenCode 2's credential database path (override is for tests). */
+export function authDbPath(override?: string): string {
+  if (override) return override;
+  return path.join(dataDir(), 'opencode', 'opencode.db');
+}
+
+/** Read OpenCode 2's `credential` table as an `opencode auth export` array. */
+export function readAuthDb(dbPath: string): AuthCredentialV2[] {
+  const db = new DatabaseSync(dbPath, { readOnly: true });
   try {
-    raw = fs.readFileSync(file, 'utf8');
+    const rows = db
+      .prepare(
+        'SELECT id, integration_id, label, active, value FROM credential ORDER BY time_created, id',
+      )
+      .all() as unknown as Array<{
+      id?: unknown;
+      integration_id?: unknown;
+      label?: unknown;
+      active?: unknown;
+      value?: unknown;
+    }>;
+    const entries: AuthCredentialV2[] = [];
+    for (const row of rows) {
+      if (typeof row.integration_id !== 'string' || row.integration_id === '') continue;
+      if (typeof row.value !== 'string') continue;
+      let value: unknown;
+      try {
+        value = JSON.parse(row.value);
+      } catch {
+        continue;
+      }
+      if (!isRecord(value)) continue;
+      entries.push({
+        ...(typeof row.id === 'string' ? { id: row.id } : {}),
+        integrationID: row.integration_id,
+        ...(typeof row.label === 'string' ? { label: row.label } : {}),
+        active: Boolean(row.active),
+        value,
+      });
+    }
+    return entries;
+  } finally {
+    db.close();
+  }
+}
+
+function parseAuthText(raw: string, source: string): ParsedAuth {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (e) {
+    console.error(`beatctl: failed to parse ${source}: ${(e as Error).message}`);
+    process.exit(1);
+  }
+  if (Array.isArray(parsed)) {
+    const entries: AuthCredentialV2[] = [];
+    for (const item of parsed) {
+      if (
+        !isRecord(item) ||
+        typeof item.integrationID !== 'string' ||
+        item.integrationID === '' ||
+        !isRecord(item.value)
+      ) {
+        console.error(
+          `beatctl: failed to parse ${source}: expected OpenCode 2 credential entries with integrationID and value`,
+        );
+        process.exit(1);
+      }
+      entries.push({ ...item, integrationID: item.integrationID, value: item.value });
+    }
+    return { format: 'v2', entries };
+  }
+  if (isRecord(parsed)) return { format: 'v1', entries: parsed as AuthFile };
+  console.error(`beatctl: failed to parse ${source}: expected a JSON object or array`);
+  process.exit(1);
+}
+
+function readSourceFile(file: string): string {
+  try {
+    return fs.readFileSync(file, 'utf8');
   } catch (e) {
     const err = e as NodeJS.ErrnoException;
     if (err.code === 'ENOENT') {
-      console.error(`beatctl: ${file} not found. Run \`opencode auth login <provider>\` first.`);
+      console.error(
+        `beatctl: ${file} not found. Run \`opencode auth login\` first, or pass an \`opencode auth export\` file with --file.`,
+      );
       process.exit(1);
     }
     throw e;
   }
-  try {
-    const obj = JSON.parse(raw) as AuthFile;
-    if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) {
-      throw new Error('expected a JSON object at the top level');
+}
+
+function loadAuthSource(fileOverride?: string): LoadedAuth {
+  if (fileOverride) {
+    return {
+      parsed: parseAuthText(readSourceFile(fileOverride), fileOverride),
+      source: fileOverride,
+    };
+  }
+
+  // OpenCode 2's database is authoritative when it has credentials. Legacy
+  // auth.json files can linger from OpenCode 1 after migration; only fall back
+  // to them when the v2 store is absent or empty.
+  const dbPath = authDbPath();
+  let dbError: unknown;
+  if (fs.existsSync(dbPath)) {
+    try {
+      const entries = readAuthDb(dbPath);
+      if (entries.length > 0) {
+        return { parsed: { format: 'v2', entries }, source: dbPath };
+      }
+    } catch (e) {
+      dbError = e;
     }
-    return obj;
-  } catch (e) {
-    console.error(`beatctl: failed to parse ${file}: ${(e as Error).message}`);
+  }
+  const legacyPath = authJsonPath();
+  if (fs.existsSync(legacyPath)) {
+    return {
+      parsed: parseAuthText(readSourceFile(legacyPath), legacyPath),
+      source: legacyPath,
+    };
+  }
+  if (dbError) {
+    console.error(`beatctl: failed to read ${dbPath}: ${(dbError as Error).message}`);
     process.exit(1);
   }
+  console.error(`beatctl: no OpenCode credentials found at ${dbPath} or ${legacyPath}.`);
+  console.error(
+    '         Run `opencode auth login` first, or pass `--file` with JSON from `opencode auth export`.',
+  );
+  process.exit(1);
 }
 
 // Present a token safely — never print the raw value, but give enough
 // signal that the user can tell providers apart ("yes that's the right
 // Copilot account"). Exported for unit tests.
 export function summarise(entry: AuthEntry): string {
+  // OpenCode 2 export entry: { integrationID, value: { … } }
+  if (typeof entry.integrationID === 'string' && isRecord(entry.value)) {
+    const value = entry.value;
+    const type = typeof value.type === 'string' ? value.type : 'unknown';
+    const parts: string[] = [`type=${type}`];
+    if (type === 'oauth') {
+      if (typeof value.methodID === 'string' && value.methodID) {
+        parts.push(`method=${value.methodID}`);
+      }
+      const ref =
+        typeof value.refresh === 'string'
+          ? value.refresh
+          : typeof value.access === 'string'
+            ? value.access
+            : '';
+      if (ref) parts.push(`token=${ref.slice(0, 4)}…${ref.slice(-4)} (${ref.length}c)`);
+    } else if (type === 'key') {
+      const k = typeof value.key === 'string' ? value.key : '';
+      if (k) parts.push(`key=${k.slice(0, 4)}…${k.slice(-4)} (${k.length}c)`);
+    }
+    return parts.join(', ');
+  }
+
   const parts: string[] = [];
   const t = typeof entry.type === 'string' ? entry.type : 'unknown';
   parts.push(`type=${t}`);
@@ -151,54 +305,81 @@ export async function upsertSecret(
 }
 
 export async function runAuthImport(opts: AuthImportOpts): Promise<void> {
-  const file = authJsonPath(opts.file);
-  const auth = readAuth(file);
-  const allProviders = Object.keys(auth);
+  const { parsed, source } = loadAuthSource(opts.file);
+  const requested = opts.provider && opts.provider.length > 0 ? opts.provider : undefined;
 
-  if (allProviders.length === 0) {
-    console.error(`beatctl: ${file} is empty. Run \`opencode auth login <provider>\` first.`);
-    process.exit(1);
-  }
+  let summaries: Array<{ id: string; summary: string }>;
+  let blob: string;
 
-  // Resolve the requested filter. --provider is repeatable; absent
-  // means "import everything" per the session design decision.
-  let pick: string[];
-  if (opts.provider && opts.provider.length > 0) {
-    const missing = opts.provider.filter((p) => !(p in auth));
-    if (missing.length > 0) {
-      console.error(`beatctl: provider(s) not found in ${file}: ${missing.join(', ')}`);
-      console.error(`         available: ${allProviders.join(', ')}`);
+  if (parsed.format === 'v1') {
+    const auth = parsed.entries;
+    const allProviders = Object.keys(auth);
+    if (allProviders.length === 0) {
+      console.error(`beatctl: ${source} is empty. Run \`opencode auth login <provider>\` first.`);
       process.exit(1);
     }
-    pick = opts.provider;
+    let pick: string[];
+    if (requested) {
+      const missing = requested.filter((p) => !(p in auth));
+      if (missing.length > 0) {
+        console.error(`beatctl: provider(s) not found in ${source}: ${missing.join(', ')}`);
+        console.error(`         available: ${allProviders.join(', ')}`);
+        process.exit(1);
+      }
+      pick = requested;
+    } else {
+      pick = allProviders;
+    }
+    const subset: AuthFile = {};
+    summaries = [];
+    for (const id of pick) {
+      const entry = auth[id];
+      if (!entry) {
+        console.error(`Provider "${id}" not found in auth file`);
+        process.exit(1);
+      }
+      subset[id] = entry;
+      summaries.push({ id, summary: summarise(entry) });
+    }
+    blob = JSON.stringify(subset);
   } else {
-    pick = allProviders;
-  }
-
-  const subset: AuthFile = {};
-  for (const id of pick) {
-    const entry = auth[id];
-    if (!entry) {
-      console.error(`Provider "${id}" not found in auth file`);
+    const entries = parsed.entries;
+    if (entries.length === 0) {
+      console.error(`beatctl: ${source} is empty. Run \`opencode auth login\` first.`);
       process.exit(1);
     }
-    subset[id] = entry;
+    const active = entries.filter((e) => e.active !== false);
+    if (active.length === 0) {
+      console.error(
+        `beatctl: ${source} has no active credentials. Run \`opencode auth login\` first.`,
+      );
+      process.exit(1);
+    }
+    const allProviders = Array.from(new Set(active.map((e) => e.integrationID)));
+    let selected: AuthCredentialV2[];
+    if (requested) {
+      const missing = requested.filter((p) => !allProviders.includes(p));
+      if (missing.length > 0) {
+        console.error(`beatctl: provider(s) not found in ${source}: ${missing.join(', ')}`);
+        console.error(`         available: ${allProviders.join(', ')}`);
+        process.exit(1);
+      }
+      const wanted = new Set(requested);
+      selected = active.filter((e) => wanted.has(e.integrationID));
+    } else {
+      selected = active;
+    }
+    summaries = selected.map((e) => ({ id: e.integrationID, summary: summarise(e) }));
+    blob = JSON.stringify(selected);
   }
 
   // Human-readable preamble. Always printed, including under --dry-run.
-  console.error(`Source: ${file}`);
+  console.error(`Source: ${source}`);
   console.error(`Target: Secret "${opts.name}" (key "${opts.key}") in ns "${opts.namespace}"`);
   console.error('Providers:');
-  for (const id of pick) {
-    const entry = auth[id];
-    if (!entry) {
-      console.error(`Provider "${id}" not found in auth file`);
-      process.exit(1);
-    }
-    console.error(`  - ${id}  [${summarise(entry)}]`);
+  for (const { id, summary } of summaries) {
+    console.error(`  - ${id}  [${summary}]`);
   }
-
-  const blob = JSON.stringify(subset);
 
   if (opts.dryRun) {
     console.error(`\n--dry-run: no changes made. Secret payload size: ${blob.length} bytes.`);

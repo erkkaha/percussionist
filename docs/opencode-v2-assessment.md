@@ -33,7 +33,7 @@ called a plugin-registered tool and returned in two steps for $0.0016.
 | Transcript: `{ info: { role, tokens, cost, model }, parts[] }` with `text`/`tool`/`step-finish` parts | Flat messages typed `user`/`assistant`/`idle`/`model-switched`; assistant `content[]` of `text`/`reasoning`/`tool`; `tokens`/`cost` on the message | `src/translate.ts` (+ tests) |
 | Tool parts name the tool directly | "Code Mode": the model calls one `execute` tool; real calls sit in `state.metadata.toolCalls[]` | `translate.ts` unwraps them into per-tool parts |
 | SSE `message.updated`, `session.idle`, `permission.updated` | `session.step.ended`, `session.execution.succeeded/failed/interrupted`, `session.usage.updated`, … | `src/host.ts` event pump maps to the three v1 events |
-| `OPENCODE_AUTH_CONTENT` (v1 `auth.json`) | No auth env var; credentials live in the SDK database (in-memory when embedded) | `host.ts` registers `type: api` keys via `integration.connect.key` after the catalog loads; `prompt()` waits for the requested model to become listed. The github-copilot `oauth` entry is really the long-lived GitHub token (`gho_…`, `expires: 0`); v2's integration only offers a device flow or `GITHUB_TOKEN`, so `index.ts` exposes that token as `GITHUB_TOKEN` before the SDK boots (not clobbering a pod-provided one) |
+| `OPENCODE_AUTH_CONTENT` (v1 `auth.json` or v2 `auth export` array) | No auth env var; credentials live in the SDK database (in-memory when embedded) | `host.ts` registers `type: api` keys via `integration.connect.key` after the catalog loads, and OAuth entries via `credential.create` (including the OpenCode account / Go sign-in: `integrationID: opencode`, method `device`, with exported metadata); `prompt()` waits for the requested model to become listed. Legacy v1 `github-copilot` `oauth` entries are still exposed as `GITHUB_TOKEN` before the SDK boots (not clobbering a pod-provided one), while v2 exports register that credential directly. The in-memory database means v2's own legacy `auth.json` import never runs |
 | `OPENCODE_CONFIG_CONTENT` | Still read; also `OpenCode.create({ config: { content } })`. v1 keys are normalized (`provider→providers`, `npm→package`, `options→settings`, `mcp→mcp.servers`, `agent→agents`) | `src/config.ts` builds one document from config + auth + agent files |
 | Agent files in `~/.config/opencode/agents/*.md` | Not observed to load from the XDG directory in 2.0.10 | `config.ts` inlines mounted agent files under the legacy `agent` key (`prompt`, `mode`, `permission`, …) |
 | Permissions answered by config / a human | Plugin permission hook (`ctx.permission.hook("evaluate")`) | `src/plugin.ts` auto-allows in headless pods (`RUNNER_PERMISSION_MODE=ask` to disable) |
@@ -120,7 +120,7 @@ Inputs the image consumes are exactly the v1 runner's:
 | Input | Source | Used for |
 |---|---|---|
 | `OPENCODE_CONFIG_CONTENT` | `opencode-config` ConfigMap (or `spec.secrets.configMap`) | providers, models, MCP servers |
-| `OPENCODE_AUTH_CONTENT` | `spec.secrets.authSecret` (`auth.json`) | `type: api` entries → `integration.connect.key`; github-copilot → `GITHUB_TOKEN`; other OAuth entries are warned about and left to the SDK's legacy import |
+| `OPENCODE_AUTH_CONTENT` | `spec.secrets.authSecret` (key `auth.json`) | v2 `auth export` array or v1 `auth.json`: `type: api` → `integration.connect.key`; `type: oauth` → `credential.create`; legacy v1 github-copilot oauth → `GITHUB_TOKEN` |
 | `/root/.config/opencode/agents/*.md` | agents ConfigMap rendered from `ClusterAgent`s | inlined as `agent.<name>` config |
 | `RUN_MODEL`, `RUN_AGENT` | via the dispatcher's POST body | `switchModel`, `switchAgent` |
 
@@ -134,7 +134,8 @@ auto-allowing), `RUNNER_LOG_EVENTS=1` (log every SDK event type),
 dispatcher does (health → session → SSE → prompt → transcript → second turn):
 
 ```sh
-export OPENCODE_AUTH_CONTENT="$(jq -c '{"opencode-go": ."opencode-go"}' ~/.local/share/opencode/auth.json)"
+opencode auth login opencode --method device   # OpenCode Go / Console once
+export OPENCODE_AUTH_CONTENT="$(opencode auth export | jq -c '[.[] | select(.integrationID == "opencode" and .active)]')"
 export OPENCODE_CONFIG_CONTENT='{"mcp":{"percussionist-dispatcher":{"type":"remote","url":"http://127.0.0.1:4097/mcp","enabled":true}}}'
 export OPENCODE_AGENTS_DIR=/path/to/agents WORKSPACE_DIR=/tmp/ws PORT=4396
 pnpm --filter @percussionist/runner-opencode start &

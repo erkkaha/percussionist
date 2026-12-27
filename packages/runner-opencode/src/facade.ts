@@ -20,7 +20,7 @@ import {
   apiCredentials,
   buildConfigContent,
   envCredentials,
-  materializeAuthFile,
+  oauthCredentials,
 } from './config.js';
 import { RunnerHost, type V1Event } from './host.js';
 import { waitForDispatcherMcp } from './mcp-readiness.js';
@@ -38,7 +38,7 @@ export type FacadeOptions = {
   workspace: string;
   /** v1 opencode.json (OPENCODE_CONFIG_CONTENT). */
   configContent?: string;
-  /** v1 auth.json (OPENCODE_AUTH_CONTENT). */
+  /** v1 auth.json or OpenCode 2 auth export array (OPENCODE_AUTH_CONTENT). */
   authContent?: string;
   /** Directory of ClusterAgent-format *.md files to inline as agents. */
   agentsDir?: string;
@@ -111,8 +111,6 @@ export async function startFacade(opts: FacadeOptions): Promise<Facade> {
   });
   for (const n of built.notes) log(n);
   for (const w of built.warnings) warn(w);
-  const authPath = materializeAuthFile(opts.authContent);
-  if (authPath) log(`auth: legacy auth.json materialized at ${authPath}`);
   applyEnvCredentials(opts.authContent, log, warn);
 
   // The OpenCode 2 host opens its MCP connections once, during startup, and
@@ -127,7 +125,10 @@ export async function startFacade(opts: FacadeOptions): Promise<Facade> {
   const host = await RunnerHost.start({
     workspace: opts.workspace,
     configContent: built.content,
-    credentials: apiCredentials(opts.authContent),
+    credentials: {
+      api: apiCredentials(opts.authContent),
+      oauth: oauthCredentials(opts.authContent),
+    },
     permissionMode,
     logEvents: opts.logEvents ?? false,
     log,

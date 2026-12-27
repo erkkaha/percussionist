@@ -1218,28 +1218,48 @@ a public interface without adding authentication.
 
 ## Provider auth
 
-Not every LLM provider uses a static API key. GitHub Copilot, ChatGPT Plus,
-and Claude Pro use OAuth device-code flows whose token lands in
-`~/.local/share/opencode/auth.json` on your workstation. Opencode checks the
-`OPENCODE_AUTH_CONTENT` env var before reading that file — so the workflow is:
-log in once locally, ship the token to a cluster Secret, project it as an env
-var in run pods.
+Not every LLM provider uses a static API key. GitHub Copilot, OpenAI
+subscriptions, and OpenCode Go / Console accounts use OAuth device-code flows.
+OpenCode 1 stored those tokens in `~/.local/share/opencode/auth.json`;
+OpenCode 2 stores them in `~/.local/share/opencode/opencode.db` (the JSON
+array printed by `opencode auth export`). `runner-opencode` accepts either
+shape in `OPENCODE_AUTH_CONTENT` and registers credentials with the embedded
+SDK — so the workflow is: sign in once locally, ship the credentials to a
+cluster Secret, project them as an env var in run pods.
 
 ### One-time setup
 
 ```bash
-opencode auth login github-copilot     # opens https://github.com/login/device
-# opencode auth login openai           # ChatGPT Plus/Pro
-# opencode auth login anthropic        # Claude Pro/Max
+# OpenCode Go / Console subscription (models stay under opencode-go/*)
+opencode auth login opencode --method device   # opens https://opencode.ai/console/device
 
-# Import credentials into the cluster (read-only on your workstation)
+# Other OAuth providers:
+opencode auth login github-copilot             # opens https://github.com/login/device
+# opencode auth login openai                   # ChatGPT Plus/Pro
+# opencode auth login anthropic                # Claude Pro/Max (OpenCode 1 auth.json)
+
+# Import active credentials into the cluster (read-only on your workstation)
 beatctl auth import
+
+# Optional: restrict to one integration, or import an exported JSON file
+beatctl auth import --provider opencode
+opencode auth export > opencode-auth.json
+beatctl auth import --file opencode-auth.json
 ```
 
+`beatctl auth import` reads active credentials from
+`$XDG_DATA_HOME/opencode/opencode.db` (falling back to a legacy `auth.json`)
+and writes them in `opencode auth export` shape. For OpenCode Go / Console,
+the credential's integration ID is `opencode` — not `opencode-go` — even
+though run specs still reference models as `opencode-go/<model>`. Inside the
+OpenCode TUI the same sign-in is `/connect` → OpenCode account. `--file`
+accepts either the v2 export array or a legacy v1 `auth.json` object.
+
 This creates a Secret called `agent-auth` in the `percussionist` namespace.
-Re-run after re-authenticating locally; only the `auth.json` key is replaced,
-so other keys in the Secret survive. That matters because `agent-auth` is
-also where the claude engine's subscription token lives (key
+The Secret key keeps the historical name `auth.json` even when its value is an
+OpenCode 2 export array. Re-run after re-authenticating locally; only that key
+is replaced, so other keys in the Secret survive. That matters because
+`agent-auth` is also where the claude engine's subscription token lives (key
 `CLAUDE_CODE_OAUTH_TOKEN`, from `claude setup-token` — see
 `k8s/samples/claude-engine.yaml`). One Secret serves both engines: the
 operator injects the engine-appropriate key per run, so a project whose
@@ -1298,7 +1318,9 @@ opencode reads before its on-disk `~/.config/opencode/opencode.json`.
 
 - Token lifetime is provider-controlled. GitHub Copilot tokens are long-lived
   until revoked under [github.com/settings/applications](https://github.com/settings/applications);
-  Anthropic tokens are refresh-rotated and may expire — re-run `beatctl auth import` on auth errors.
+  OpenCode account (Go / Console) and other refresh-rotated tokens may expire
+  or rotate — re-run `beatctl auth import` after re-authenticating locally on
+  auth errors.
 - One Secret shared across many runs means one revocation affects all. This is
   intentional — per-run tokens create orphan-Secret cleanup churn.
 - `beatctl auth` never prints raw tokens. `--dry-run` shows a type and

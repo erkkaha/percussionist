@@ -323,13 +323,20 @@ provider entries into Kubernetes:
 
 ```bash
 opencode auth login <provider>
+# OpenCode Go / Console account sign-in:
+# opencode auth login opencode --method device
 pnpm beatctl auth import --dry-run --provider <provider>
 pnpm beatctl auth import --provider <provider>
 kubectl -n "$NAMESPACE" get secret agent-auth
 ```
 
-`beatctl auth import` reads the local auth file and writes an Opaque Secret; it
-does not print token values. Re-run it after refreshing provider credentials.
+`beatctl auth import` reads the local OpenCode credential store
+(`$XDG_DATA_HOME/opencode/opencode.db`, falling back to a legacy `auth.json`;
+or pass `--file` with `opencode auth export` output) and writes an Opaque
+Secret; it does not print token values. For OpenCode Go / Console, filter with
+`--provider opencode` (the credential integration ID) even though run specs
+still use `opencode-go/<model>`. Re-run it after refreshing provider
+credentials.
 Reference the Secret from `ClusterSettings`, a `Project`, or an individual
 `Run` as appropriate:
 

@@ -2,6 +2,7 @@
 // session/transcript/event operations the v1 HTTP facade in index.ts needs.
 
 import { OpenCode } from '@opencode/sdk';
+import type { ApiCredential, OAuthCredential } from './config.js';
 import { type PermissionMode, percussionistPlugin } from './plugin.js';
 import {
   type MessageInfo,
@@ -15,18 +16,18 @@ import {
   type V2Provider,
 } from './translate.js';
 
-export type ApiCredential = { providerID: string; key: string };
+export type HostCredentials = { api: ApiCredential[]; oauth: OAuthCredential[] };
 
 export type HostOptions = {
   workspace: string;
   /** JSON document for OpenCode.create({ config: { content } }). */
   configContent: string;
   /**
-   * API-key credentials to register through the SDK's integration API. v2 keeps
-   * credentials in its database (in-memory here), not in config, so a key in
-   * the config document alone does not connect a catalog provider.
+   * Credentials to register through the SDK's credential/integration APIs. v2
+   * keeps credentials in its database (in-memory here), not in config, so a
+   * key in the config document alone does not connect a catalog provider.
    */
-  credentials: ApiCredential[];
+  credentials: HostCredentials;
   permissionMode: PermissionMode;
   /** Log every SDK event type (noisy; for bring-up). */
   logEvents: boolean;
@@ -327,18 +328,47 @@ export class RunnerHost {
   }
 
   /**
-   * Register API keys with the SDK's integration service.
+   * Register API keys and OAuth credentials with the SDK's credential service.
    *
    * The integration catalog is loaded asynchronously after create(), so each
-   * provider is polled into existence first (a few hundred ms in practice).
-   * Routability of the connected provider's models arrives later still; see
-   * waitForModel.
+   * API-key provider is polled into existence first (a few hundred ms in
+   * practice). OAuth credentials are stored directly via credential.create
+   * (the embedded database is in-memory). Routability of the connected
+   * provider's models arrives later still; see waitForModel.
    */
-  private async connectCredentials(creds: ApiCredential[]): Promise<void> {
-    if (creds.length === 0) return;
+  private async connectCredentials(creds: HostCredentials): Promise<void> {
+    if (creds.oauth.length === 0 && creds.api.length === 0) return;
     const location = { directory: this.opts.workspace };
     let connected = 0;
-    for (const cred of creds) {
+    // OAuth credentials (for example the OpenCode account / Console sign-in
+    // for Go subscriptions) carry a methodID and optional metadata exported by
+    // the v2 credential store. credential.create persists them in the embedded
+    // in-memory database and activates the credential; the provider registry
+    // refreshes asynchronously like connect.key.
+    for (const cred of creds.oauth) {
+      try {
+        await this.sdk.credential.create({
+          integrationID: cred.providerID,
+          label: cred.label ?? 'percussionist',
+          value: {
+            type: 'oauth',
+            methodID: cred.methodID,
+            refresh: cred.refresh,
+            access: cred.access,
+            expires: cred.expires,
+            ...(cred.metadata ? { metadata: cred.metadata } : {}),
+          },
+          activate: true,
+        } as never);
+        connected++;
+        this.opts.log(
+          `credential: ${cred.providerID} oauth credential connected (${cred.methodID})`,
+        );
+      } catch (e) {
+        this.opts.warn(`credential: credential.create(${cred.providerID}) failed: ${describe(e)}`);
+      }
+    }
+    for (const cred of creds.api) {
       const integrationID = cred.providerID as never;
       let found = false;
       for (let i = 0; i < 80 && !this.closed; i++) {

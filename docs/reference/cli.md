@@ -278,7 +278,7 @@ may still be using the same branch — stop it before making conflicting edits.
 Manage OpenCode provider credentials, dashboard sign-in, and agent API keys.
 
 ```bash
-beatctl auth import                           # copy auth.json to cluster Secret
+beatctl auth import                           # copy local OpenCode credentials to cluster Secret
 ```
 
 Signing in. The CLI uses the OAuth 2.0 device grant: it prints a code, you

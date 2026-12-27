@@ -8,7 +8,7 @@
 //
 // Inputs are the ones the sidecar received, now on the manager container:
 //   OPENCODE_CONFIG_CONTENT   agent-config ConfigMap (opencode.json)
-//   OPENCODE_AUTH_CONTENT     agent-auth Secret (auth.json), optional
+//   OPENCODE_AUTH_CONTENT     agent-auth Secret (OpenCode credentials), optional
 //   /root/.config/opencode/agents/*.md   agent-config's manager-decision.md
 //
 // Set AGENT_OPENCODE_EMBEDDED=0 to skip this and talk to an external server at
