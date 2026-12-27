@@ -1,11 +1,35 @@
 # Changelog
 
 All notable changes to Percussionist are documented here.
+## [v0.3.5] - 2026-12-27
+
+### <!-- 1 -->🐛 Bug Fixes
+
+- Support OpenCode 2 OAuth credentials _(auth)_
+- Remind to restart manager after import _(auth)_
+
+### <!-- 10 -->💼 Other
+
+- Bump helm/kind-action from 1.15.0 to 1.15.2 (#161) _(deps)_
+- Bump fluxcd/flux2 from 2.9.5 to 2.10.1 (#162) _(deps)_
+- Bump @tanstack/react-query from 5.108.2 to 5.108.4 (#175) _(deps)_
+- Bump @types/node from 26.6.6 to 26.6.11 (#176) _(deps-dev)_
+- Bump lucide-react from 1.77.0 to 1.85.0 (#178) _(deps)_
+- Bump recharts from 3.11.0 to 3.11.3 (#180) _(deps)_
+- Bump @anthropic-ai/claude-agent-sdk from 0.3.330 to 0.3.333 (#181) _(deps)_
+- Bump lint-staged from 17.6.1 to 17.6.3 (#182) _(deps-dev)_
+- Bump fluxcd/flux2 from 2.10.1 to 2.10.2 (#184) _(deps)_
+- Bump hono from 4.13.19 to 5.0.3 (#179) _(deps)_
+- Bump @electric-sql/pglite to 0.6.3 and pglite-pgvector to 0.1.3 (#185) _(deps)_
 ## [v0.3.4] - 2026-10-31
 
 ### <!-- 0 -->🚀 Features
 
 - Upgrade OpenCode SDK and plugin to 2.2.2 _(runner-opencode)_
+
+### <!-- 7 -->⚙️ Miscellaneous Tasks
+
+- Release v0.3.4
 ## [v0.3.3] - 2026-10-26
 
 ### <!-- 1 -->🐛 Bug Fixes
