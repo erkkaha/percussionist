@@ -21,7 +21,7 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "kysely": "0.29.9"
+    "kysely": "0.29.10"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
